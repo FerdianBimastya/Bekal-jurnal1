@@ -1,7 +1,7 @@
 {
-  "name": "Bekal - Jurnal Keseharian & Kalender",
-  "short_name": "Bekal",
-  "description": "Bekal untuk hari esok, syukur untuk hari ini. Jurnal harian, catatan keuangan, kenangan foto, dan kalender interaktif.",
+  "name": "logharian - Jurnal Keseharian & Kalender",
+  "short_name": "logharian",
+  "description": "logharian - Jurnal harian, catatan keuangan, kenangan foto, dan kalender interaktif.",
   "start_url": "/",
   "id": "/",
   "scope": "/",

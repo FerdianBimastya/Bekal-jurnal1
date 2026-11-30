@@ -399,7 +399,7 @@ export const PhotoMemorySection: React.FC<PhotoMemorySectionProps> = ({
     if (!currentPhotoItem?.url) return
     const a = document.createElement("a")
     a.href = currentPhotoItem.url
-    a.download = `bekal-${dateKey}-foto-${activePhotoIndex + 1}.jpg`
+    a.download = `logharian-${dateKey}-foto-${activePhotoIndex + 1}.jpg`
     document.body.appendChild(a)
     a.click()
     document.body.removeChild(a)

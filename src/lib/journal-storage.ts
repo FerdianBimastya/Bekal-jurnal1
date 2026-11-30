@@ -172,7 +172,7 @@ export function loadInitialData(): {
     [`${y}-${m}-18`]: { text: "Workshop tech & beli buku 📚", color: "sky" },
     [`${y}-${m}-22`]: { text: "Santai sore & ide proyek baru 💡", color: "peach" },
     [`${y}-${m}-27`]: { text: "Refleksi diri & jalan-jalan malam 🌙", color: "lavender" },
-    [todayKey]: { text: "Tulis refleksi & catat pengeluaran di JurnalMee ✨", color: "peach" },
+    [todayKey]: { text: "Tulis refleksi & catat pengeluaran di logharian ✨", color: "peach" },
   }
 
   const defaultDetails: Record<string, DailyJournalDetail> = {

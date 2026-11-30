@@ -148,9 +148,9 @@ const STYLES = `
 .toc-enter{animation:toc-sheet-in .4s cubic-bezier(.2,.9,.25,1) both}
 @keyframes toc-sheet-in{from{transform:translateY(-12px) scale(1.045) rotate(-1deg);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
 
-.toc-layer{transform-origin:0 0;transition:transform .72s cubic-bezier(.22,.82,.2,1)}
-.toc-cell{position:relative;transition:filter .5s ease,transform .72s cubic-bezier(.22,.82,.2,1)}
-.toc-cell[data-active="true"]{transform:scale(var(--toc-k,1))}
+.toc-layer{transform-origin:0 0;transition:transform .72s cubic-bezier(.22,.82,.2,1);backface-visibility:hidden}
+.toc-cell{position:relative;transition:filter .5s ease,transform .72s cubic-bezier(.22,.82,.2,1);backface-visibility:hidden}
+.toc-cell[data-active="true"]{transform:translateZ(0) scale(var(--toc-k,1));z-index:10;isolation:isolate;filter:none !important}
 .toc-soft{transition:filter .5s ease}
 .toc-layer[data-zoom="true"] .toc-soft,.toc-layer[data-zoom="true"] .toc-cell:not([data-active="true"]){filter:blur(var(--toc-gb,3px))}
 .toc-hit{position:absolute;inset:2px;border:0;padding:0;background:transparent;border-radius:12px;outline:none;cursor:pointer;transition:background-color .2s ease}
@@ -191,13 +191,13 @@ const STYLES = `
 .toc-swatch:focus-visible{box-shadow:0 0 0 2px var(--toc-accent)}
 
 .toc-slot{position:absolute;left:50%;top:50%;width:160px;height:160px;margin:-80px 0 0 -80px;z-index:1;pointer-events:none;transform:translate(var(--toc-ox,4px),var(--toc-oy,4px)) rotate(var(--r,-3deg)) scale(var(--toc-ns,.2));transition:transform .62s cubic-bezier(.3,1.25,.4,1)}
-.toc-cell[data-active="true"] .toc-slot{transform:translate(var(--toc-ax,8px),var(--toc-ay,2px)) rotate(-1.5deg) scale(var(--toc-nsa,.26))}
+.toc-cell[data-active="true"] .toc-slot{transform:translate3d(var(--toc-ax,8px),var(--toc-ay,2px),0) rotate(-1.5deg) scale(var(--toc-nsa,.26));backface-visibility:hidden;transform-style:preserve-3d}
 .toc-layer[data-zoom="true"] .toc-cell[data-active="true"] .toc-slot{pointer-events:auto}
 
-.toc-sticky{position:absolute;inset:0;color:#1e293b;border-radius:4px 4px 22px 4px/4px 4px 12px 4px;box-shadow:0 12px 20px -10px rgba(0,0,0,.5),0 2px 5px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.6);overflow:hidden}
+.toc-sticky{position:absolute;inset:0;color:#1e293b;border-radius:4px 4px 22px 4px/4px 4px 12px 4px;box-shadow:0 12px 20px -10px rgba(0,0,0,.5),0 2px 5px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.6);overflow:hidden;transform:translateZ(0);backface-visibility:hidden}
 .toc-notebook-lines{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(90deg,transparent 18px,rgba(239,68,68,0.25) 18px,rgba(239,68,68,0.25) 19px,transparent 19px),repeating-linear-gradient(transparent 0px,transparent 19px,rgba(59,130,246,0.12) 19px,rgba(59,130,246,0.12) 20px);background-position:0 0,0 28px;border-radius:inherit}
 .toc-sticky-curl{position:absolute;right:0;bottom:0;width:38px;height:26px;border-radius:0 0 22px 0/0 0 12px 0;background:linear-gradient(318deg,rgba(0,0,0,.15),rgba(0,0,0,0) 58%);pointer-events:none;z-index:2}
-.toc-sticky textarea{position:absolute;left:22px;top:28px;width:128px;height:120px;margin:0;padding:0;border:0;outline:0;resize:none;overflow:hidden;background:transparent;color:#1e293b;font-family:var(--toc-note-font);font-weight:600;line-height:20px;letter-spacing:0.01em;white-space:pre-wrap;word-break:break-word;-webkit-user-select:text;user-select:text;cursor:text;caret-color:#c2410c;z-index:3}
+.toc-sticky textarea{position:absolute;left:22px;top:28px;width:128px;height:120px;margin:0;padding:0;border:0;outline:0;resize:none;overflow:hidden;background:transparent;color:#1e293b;font-family:var(--toc-note-font);font-weight:600;line-height:20px;letter-spacing:0.01em;white-space:pre-wrap;word-break:break-word;-webkit-user-select:text;user-select:text;cursor:text;caret-color:#c2410c;z-index:3;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;transform:translateZ(0);backface-visibility:hidden}
 .toc-sticky textarea[readonly]{-webkit-user-select:none;user-select:none;cursor:inherit;pointer-events:none}
 .toc-sticky textarea::placeholder{color:rgba(30,41,59,.38);font-style:italic}
 .toc-pin{position:absolute;left:50%;top:-12px;width:40px;height:40px;margin-left:-20px;overflow:visible;z-index:5}
@@ -870,7 +870,9 @@ const SheetFace = React.memo(function SheetFace(props: FaceProps) {
       const room = v.clientHeight - top - 76;
       const s = Math.min((v.clientWidth * 0.82) / cell.offsetWidth, room / cell.offsetHeight);
       const near = Math.min(1.8, s);
-      setZt({ l: near, k: s / near, x: v.clientWidth / 2 - near * (x + cell.offsetWidth / 2), y: top + room / 2 - near * (y + cell.offsetHeight / 2) });
+      const rawX = v.clientWidth / 2 - near * (x + cell.offsetWidth / 2);
+      const rawY = top + room / 2 - near * (y + cell.offsetHeight / 2);
+      setZt({ l: near, k: s / near, x: Math.round(rawX), y: Math.round(rawY) });
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -917,7 +919,7 @@ const SheetFace = React.memo(function SheetFace(props: FaceProps) {
         className="toc-layer absolute inset-0 flex flex-col px-4 pb-2.5 min-[760px]:px-6"
         style={{
           paddingTop: TEAR_Y + 14,
-          transform: zt ? `translate(${zt.x.toFixed(2)}px,${zt.y.toFixed(2)}px) scale(${zt.l.toFixed(4)})` : "none",
+          transform: zt ? `translate3d(${Math.round(zt.x)}px,${Math.round(zt.y)}px,0) scale(${zt.l.toFixed(4)})` : "none",
           ["--toc-k" as string]: zt ? zt.k.toFixed(4) : 1,
           ["--toc-gb" as string]: `${zt ? (7 / zt.l).toFixed(2) : 3}px`,
         }}

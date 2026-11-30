@@ -285,11 +285,11 @@ export default function App() {
           <div className="flex items-center gap-2.5 sm:gap-3">
             <img
               src="/logo.svg"
-              alt="Logo Bekal"
+              alt="Logo logharian"
               className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl sm:rounded-2xl shadow-sm transition-transform hover:scale-105 shrink-0 object-contain"
             />
             <div>
-              <h1 className="text-base sm:text-lg font-extrabold tracking-tight">Bekal</h1>
+              <h1 className="text-base sm:text-lg font-extrabold tracking-tight">logharian</h1>
             </div>
           </div>
 
@@ -391,7 +391,7 @@ export default function App() {
                 type="button"
                 onClick={handleInstallApp}
                 className="flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-xs font-bold text-primary hover:bg-primary/20 transition-all active:scale-95 cursor-pointer shadow-xs"
-                title="Pasang aplikasi Bekal ke Layar Utama agar tampil fullscreen tanpa bilah URL"
+                title="Pasang aplikasi logharian ke Layar Utama agar tampil fullscreen tanpa bilah URL"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span className="hidden min-[480px]:inline">Pasang App</span>
@@ -535,15 +535,6 @@ export default function App() {
           />
         )}
       </main>
-
-      {/* Footer Paling Bawah Setiap Menu */}
-      <footer className="mt-12 border-t border-border/60 py-6 px-4 text-center pb-24 sm:pb-8">
-        <div className="mx-auto max-w-7xl flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 text-xs text-muted-foreground">
-          <span className="italic text-foreground/80">Bekal untuk hari esok, syukur untuk hari ini.</span>
-          <span className="hidden sm:inline text-muted-foreground/50">|</span>
-          <span className="text-muted-foreground font-medium">Crafted by Ferdian Bimastya</span>
-        </div>
-      </footer>
 
       {/* Floating Bottom Navigation Bar for Mobile with Safe Area Inset */}
       <nav
