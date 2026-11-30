@@ -228,12 +228,11 @@ export default function App() {
       <header className="sticky top-0 z-30 border-b border-border/80 bg-background/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-3.5 py-2.5 sm:px-6 sm:py-3">
           <div className="flex items-center gap-2.5 sm:gap-3">
-            <div
-              className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl sm:rounded-2xl text-white shadow-md transition-transform hover:scale-105 shrink-0"
-              style={{ backgroundColor: accent }}
-            >
-              <CalendarDays className="h-4 w-4 sm:h-5 sm:w-5" />
-            </div>
+            <img
+              src="/logo.svg"
+              alt="Logo Bekal"
+              className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl sm:rounded-2xl shadow-sm transition-transform hover:scale-105 shrink-0 object-contain"
+            />
             <div>
               <h1 className="text-base sm:text-lg font-extrabold tracking-tight">Bekal</h1>
             </div>

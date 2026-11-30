@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <!-- Background Squircle Gradient -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF385C" />
+      <stop offset="45%" stop-color="#FF5A36" />
+      <stop offset="100%" stop-color="#FF8A00" />
+    </linearGradient>
+
+    <!-- Glossy Overlay -->
+    <linearGradient id="glossGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.25" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- Calendar Paper Gradient -->
+    <linearGradient id="paperGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#FFF8F4" />
+    </linearGradient>
+
+    <!-- Binding Strip Gradient -->
+    <linearGradient id="stripGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#B91C1C" />
+      <stop offset="50%" stop-color="#DC2626" />
+      <stop offset="100%" stop-color="#991B1B" />
+    </linearGradient>
+
+    <!-- Flame Outer Gradient -->
+    <linearGradient id="flameOuter" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#FF2E55" />
+      <stop offset="45%" stop-color="#FF6B00" />
+      <stop offset="100%" stop-color="#FFB800" />
+    </linearGradient>
+
+    <!-- Flame Core Gradient -->
+    <linearGradient id="flameInner" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#FFAE00" />
+      <stop offset="65%" stop-color="#FFF385" />
+      <stop offset="100%" stop-color="#FFFFFF" />
+    </linearGradient>
+
+    <!-- Shadows -->
+    <filter id="appShadow" x="-10%" y="-10%" width="125%" height="130%" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="16" stdDeviation="24" flood-color="#E11D48" flood-opacity="0.32" />
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#000000" flood-opacity="0.14" />
+    </filter>
+
+    <filter id="paperShadow" x="-15%" y="-15%" width="130%" height="135%" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#7C1A22" flood-opacity="0.28" />
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000000" flood-opacity="0.12" />
+    </filter>
+
+    <filter id="flameGlow" x="-30%" y="-30%" width="160%" height="160%" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#FF5A00" flood-opacity="0.4" />
+    </filter>
+  </defs>
+
+  <!-- App Icon Base: Squircle with Rich Warm Sunset Gradient -->
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#bgGrad)" filter="url(#appShadow)" />
+  
+  <!-- Subtle Highlight on Top Half -->
+  <path d="M 24 136 C 24 64, 64 24, 136 24 L 376 24 C 448 24, 488 64, 488 136 C 488 175, 420 215, 256 215 C 92 215, 24 175, 24 136 Z" fill="url(#glossGrad)" />
+
+  <!-- Inner Calendar / Journal Sheet -->
+  <g filter="url(#paperShadow)">
+    <!-- Main Paper Sheet with rounded bottom corners and clean card silhouette -->
+    <rect x="104" y="116" width="304" height="296" rx="32" fill="url(#paperGrad)" />
+
+    <!-- Top Binding Perforation Strip -->
+    <path d="M 104 146 C 104 130, 118 116, 136 116 L 376 116 C 394 116, 408 130, 408 146 L 408 166 L 104 166 Z" fill="url(#stripGrad)" />
+
+    <!-- Binding Rivets/Stitches -->
+    <circle cx="164" cy="141" r="5" fill="#FFFFFF" opacity="0.9" />
+    <circle cx="256" cy="141" r="5" fill="#FFFFFF" opacity="0.9" />
+    <circle cx="348" cy="141" r="5" fill="#FFFFFF" opacity="0.9" />
+
+    <!-- Ruled Perforation Dash Line -->
+    <line x1="116" y1="166" x2="396" y2="166" stroke="#FFFFFF" stroke-opacity="0.5" stroke-dasharray="6,5" stroke-width="2" />
+
+    <!-- Subtle Notebook Lines on the Paper -->
+    <line x1="136" y1="225" x2="376" y2="225" stroke="#F1E3D9" stroke-width="2.5" stroke-linecap="round" />
+    <line x1="136" y1="272" x2="376" y2="272" stroke="#F1E3D9" stroke-width="2.5" stroke-linecap="round" />
+    <line x1="136" y1="319" x2="376" y2="319" stroke="#F1E3D9" stroke-width="2.5" stroke-linecap="round" />
+    <line x1="136" y1="366" x2="376" y2="366" stroke="#F1E3D9" stroke-width="2.5" stroke-linecap="round" />
+
+    <!-- Vertical Red Margin Line -->
+    <line x1="166" y1="172" x2="166" y2="390" stroke="#FECACA" stroke-width="2" />
+  </g>
+
+  <!-- Central Flame Emblem: The "Bekal" Spirit & Streak Habit -->
+  <g filter="url(#flameGlow)">
+    <!-- Outer Flame -->
+    <path d="M 256 195 C 238 235, 188 270, 188 324 C 188 362, 218 392, 256 392 C 294 392, 324 362, 324 324 C 324 282, 298 252, 290 236 C 284 260, 268 274, 252 274 C 236 274, 240 254, 256 228 C 264 214, 262 204, 256 195 Z" fill="url(#flameOuter)" />
+
+    <!-- Inner Golden Core -->
+    <path d="M 256 268 C 248 290, 224 312, 224 342 C 224 364, 238 382, 256 382 C 274 382, 288 364, 288 342 C 288 322, 276 304, 270 292 C 268 304, 260 310, 252 310 C 244 310, 246 296, 256 284 C 260 276, 258 272, 256 268 Z" fill="url(#flameInner)" />
+  </g>
+
+  <!-- Sparkle of Hope / Gratitude at Top Right -->
+  <path d="M 390 85 Q 390 105, 410 105 Q 390 105, 390 125 Q 390 105, 370 105 Q 390 105, 390 85 Z" fill="#FFE27A" />
+  <circle cx="390" cy="105" r="3.5" fill="#FFFFFF" />
+
+  <!-- Small Warm Ambient Sparkles -->
+  <circle cx="82" cy="380" r="4.5" fill="#FFAE00" opacity="0.75" />
+  <circle cx="435" cy="270" r="3.5" fill="#FFD166" opacity="0.65" />
+</svg>
