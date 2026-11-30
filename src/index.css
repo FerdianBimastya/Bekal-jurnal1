@@ -78,6 +78,8 @@
     overflow-x: hidden;
     width: 100%;
     max-width: 100vw;
+    min-height: 100dvh;
+    overscroll-behavior-y: none;
   }
   body {
     @apply bg-background text-foreground antialiased;
@@ -86,6 +88,8 @@
     overflow-x: hidden;
     width: 100%;
     max-width: 100vw;
+    min-height: 100dvh;
+    overscroll-behavior-y: none;
   }
 }
 

@@ -12,6 +12,7 @@ import {
   Sun,
   Trophy,
   CheckCircle2,
+  Download,
   Wallet,
 } from "lucide-react"
 import confetti from "canvas-confetti"
@@ -44,6 +45,37 @@ export default function App() {
   const [activeTab, setActiveTab] = React.useState<"calendar" | "finance" | "history">("calendar")
   const [toastMessage, setToastMessage] = React.useState<string | null>(null)
   const toastTimerRef = React.useRef<number | null>(null)
+
+  // PWA standalone detection & install prompt
+  const [deferredPrompt, setDeferredPrompt] = React.useState<any>(null)
+  const [isStandalone, setIsStandalone] = React.useState<boolean>(false)
+
+  React.useEffect(() => {
+    const standalone =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      (window.navigator as unknown as { standalone?: boolean }).standalone === true
+    setIsStandalone(!!standalone)
+
+    const handleBeforeInstall = (e: Event) => {
+      e.preventDefault()
+      setDeferredPrompt(e)
+    }
+
+    window.addEventListener("beforeinstallprompt", handleBeforeInstall)
+    return () => window.removeEventListener("beforeinstallprompt", handleBeforeInstall)
+  }, [])
+
+  const handleInstallApp = async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt()
+      const choice = await deferredPrompt.userChoice
+      if (choice.outcome === "accepted") {
+        setDeferredPrompt(null)
+      }
+    } else {
+      showToast('Pilih "Tambahkan ke Layar Utama" (Add to Home Screen) di menu browser agar tampil tanpa bilah URL ✨')
+    }
+  }
 
   // Hitung daily streak secara dinamis berdasarkan catatan kalender
   const streakInfo = React.useMemo(() => calculateDailyStreak(notes), [notes])
@@ -329,6 +361,19 @@ export default function App() {
             >
               {isDarkMode ? <Sun className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-400" /> : <Moon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />}
             </button>
+
+            {/* Install App Button (When not yet running in Standalone Web App mode) */}
+            {!isStandalone && (
+              <button
+                type="button"
+                onClick={handleInstallApp}
+                className="flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-xs font-bold text-primary hover:bg-primary/20 transition-all active:scale-95 cursor-pointer shadow-xs"
+                title="Pasang aplikasi Bekal ke Layar Utama agar tampil fullscreen tanpa bilah URL"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span className="hidden min-[480px]:inline">Pasang App</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -475,10 +520,10 @@ export default function App() {
         </div>
       </footer>
 
-      {/* Floating Bottom Navigation Bar for Mobile */}
+      {/* Floating Bottom Navigation Bar for Mobile with Safe Area Inset */}
       <nav
         aria-label="Navigasi Mobile"
-        className="fixed bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-sm z-50 sm:hidden"
+        className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-sm z-50 sm:hidden"
       >
         <div className="flex items-center justify-between rounded-full border border-border/80 bg-background/95 p-1.5 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.22)] backdrop-blur-xl">
           <button
