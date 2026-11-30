@@ -21,7 +21,7 @@ import { PhotoMemorySection } from "@/components/PhotoMemorySection"
 import { DailyExpensesSection } from "@/components/DailyExpensesSection"
 import { FinanceOverview } from "@/components/FinanceOverview"
 import { ArchiveMemoriesSection } from "@/components/ArchiveMemoriesSection"
-import type { DailyJournalDetail, ExpenseItem } from "@/types/journal"
+import type { DailyJournalDetail, ExpenseItem, PhotoItem } from "@/types/journal"
 import {
   ACCENT_PRESETS,
   DEFAULT_ACCENT,
@@ -226,6 +226,29 @@ export default function App() {
     handleUpdateDetail(updatedDetail)
   }
 
+  // Handle Multi-Photo update for selected date
+  const handleUpdatePhotos = (newPhotos: PhotoItem[]) => {
+    const existing = details[selectedDateKey] || {
+      dateKey: selectedDateKey,
+      title: "",
+      content: "",
+      mood: "happy",
+      gratitude: ["", "", ""],
+      habits: [],
+      expenses: [],
+    }
+    const coverPhoto = newPhotos[0]
+    const updatedDetail: DailyJournalDetail = {
+      ...existing,
+      dateKey: selectedDateKey,
+      photos: newPhotos,
+      photoUrl: coverPhoto?.url || "",
+      photoCaption: coverPhoto?.caption || "",
+      updatedAt: new Date().toISOString(),
+    }
+    handleUpdateDetail(updatedDetail)
+  }
+
   const handleAccentChange = (color: string) => {
     setAccent(color)
     saveAccentToStorage(color)
@@ -256,8 +279,8 @@ export default function App() {
         </div>
       )}
 
-      {/* Navigation Header */}
-      <header className="sticky top-0 z-30 border-b border-border/80 bg-background/80 backdrop-blur-md">
+      {/* Navigation Header with Mobile Safe Area Support */}
+      <header className="sticky top-0 z-30 border-b border-border/80 bg-background/85 backdrop-blur-md pt-[max(0.5rem,env(safe-area-inset-top,0px))]">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-3.5 py-2.5 sm:px-6 sm:py-3">
           <div className="flex items-center gap-2.5 sm:gap-3">
             <img
@@ -477,13 +500,15 @@ export default function App() {
               />
             </section>
 
-            {/* Foto Kenangan Hari Ini (Satu-satunya section di bawah pengeluaran) */}
+            {/* Foto Kenangan Hari Ini (Mendukung Multi-Foto Galeri) */}
             <section className="mx-auto max-w-4xl pt-1">
               <PhotoMemorySection
                 dateKey={selectedDateKey}
+                photos={details[selectedDateKey]?.photos}
                 photoUrl={details[selectedDateKey]?.photoUrl}
                 photoCaption={details[selectedDateKey]?.photoCaption}
                 accentColor={accent}
+                onUpdatePhotos={handleUpdatePhotos}
                 onUpdatePhoto={handleUpdatePhoto}
               />
             </section>

@@ -197,6 +197,20 @@ export function loadInitialData(): {
         { id: "e2", title: "Bensin Motor Shell", amount: 35000, category: "transport", paymentMethod: "cash", time: "12:30" },
         { id: "e3", title: "Makan Siang Nasi Padang", amount: 25000, category: "food", paymentMethod: "qris", time: "13:00" },
       ],
+      photos: [
+        {
+          id: "p1",
+          url: PRESET_PHOTOS[0].url,
+          caption: PRESET_PHOTOS[0].caption,
+          createdAt: new Date().toISOString(),
+        },
+        {
+          id: "p2",
+          url: PRESET_PHOTOS[1].url,
+          caption: PRESET_PHOTOS[1].caption,
+          createdAt: new Date().toISOString(),
+        },
+      ],
       photoUrl: PRESET_PHOTOS[0].url,
       photoCaption: PRESET_PHOTOS[0].caption,
       tags: ["Mindfulness", "Produktivitas", "Syukur", "Keuangan"],

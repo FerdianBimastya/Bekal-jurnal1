@@ -40,17 +40,39 @@ export const ArchiveMemoriesSection: React.FC<ArchiveMemoriesSectionProps> = ({
     dateKey: string
   } | null>(null)
 
-  // Extract all entries that have photos
+  // Extract all entries that have photos (supports multi-photo per day!)
   const photoEntries = React.useMemo(() => {
-    return Object.values(details)
-      .filter((d) => !!d.photoUrl && d.photoUrl.trim().length > 0)
-      .map((d) => ({
-        dateKey: d.dateKey,
-        photoUrl: d.photoUrl as string,
-        caption: d.photoCaption || d.title || "Momen foto hari ini",
-        title: d.title || "Kenangan",
-      }))
-      .sort((a, b) => b.dateKey.localeCompare(a.dateKey))
+    const list: Array<{
+      id: string
+      dateKey: string
+      photoUrl: string
+      caption: string
+      title: string
+    }> = []
+
+    Object.values(details).forEach((d) => {
+      if (d.photos && d.photos.length > 0) {
+        d.photos.forEach((p, idx) => {
+          list.push({
+            id: p.id || `${d.dateKey}-${idx}`,
+            dateKey: d.dateKey,
+            photoUrl: p.url,
+            caption: p.caption || d.photoCaption || d.title || `Kenangan foto ${idx + 1}`,
+            title: d.title || "Kenangan",
+          })
+        })
+      } else if (d.photoUrl && d.photoUrl.trim().length > 0) {
+        list.push({
+          id: `${d.dateKey}-cover`,
+          dateKey: d.dateKey,
+          photoUrl: d.photoUrl,
+          caption: d.photoCaption || d.title || "Momen foto hari ini",
+          title: d.title || "Kenangan",
+        })
+      }
+    })
+
+    return list.sort((a, b) => b.dateKey.localeCompare(a.dateKey))
   }, [details])
 
   const now = new Date()

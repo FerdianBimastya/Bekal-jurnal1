@@ -29,6 +29,13 @@ export interface HabitItem {
   icon: string
 }
 
+export interface PhotoItem {
+  id: string
+  url: string
+  caption?: string
+  createdAt?: string
+}
+
 export interface DailyJournalDetail {
   dateKey: string // YYYY-MM-DD
   title?: string
@@ -37,6 +44,7 @@ export interface DailyJournalDetail {
   gratitude?: string[]
   habits?: HabitItem[]
   expenses?: ExpenseItem[]
+  photos?: PhotoItem[]
   photoUrl?: string
   photoCaption?: string
   tags?: string[]
