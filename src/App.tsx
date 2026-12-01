@@ -521,7 +521,12 @@ export default function App() {
             <button
               type="button"
               onClick={() => setIsAuthModalOpen(true)}
-              className="flex items-center gap-1.5 rounded-full border border-border bg-card px-2 sm:px-2.5 py-1 text-xs font-semibold hover:bg-muted transition-colors cursor-pointer active:scale-95 shadow-2xs"
+              className="flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold transition-all cursor-pointer active:scale-95 shadow-xs shrink-0"
+              style={
+                user
+                  ? { borderColor: `${accent}40`, backgroundColor: `${accent}14` }
+                  : { borderColor: `${accent}50`, backgroundColor: `${accent}18`, color: accent }
+              }
               title={user ? `Akun: ${user.email} (Tersinkron Cloud)` : "Masuk / Sinkronisasi Cloud"}
             >
               {user ? (
@@ -532,15 +537,15 @@ export default function App() {
                   >
                     {(user.user_metadata?.full_name || user.email || "U")[0].toUpperCase()}
                   </div>
-                  <span className="hidden lg:inline max-w-[90px] truncate text-foreground">
+                  <span className="hidden sm:inline max-w-[85px] truncate text-foreground text-[11px]">
                     {user.user_metadata?.full_name || user.email?.split("@")[0]}
                   </span>
                   <Cloud className="h-3 w-3 text-emerald-500 shrink-0" />
                 </>
               ) : (
                 <>
-                  <UserIcon className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                  <span className="hidden min-[480px]:inline text-foreground">Masuk</span>
+                  <UserIcon className="h-3.5 w-3.5 shrink-0" />
+                  <span className="text-[11px] font-bold">Masuk</span>
                 </>
               )}
             </button>
@@ -751,6 +756,28 @@ export default function App() {
           >
             <Camera className="h-4 w-4 mb-0.5" />
             <span>Album Foto</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsAuthModalOpen(true)}
+            className="flex flex-1 flex-col items-center justify-center py-2 px-1 rounded-full text-[11px] font-bold text-muted-foreground hover:text-foreground active:scale-95 transition-all"
+          >
+            {user ? (
+              <div className="relative mb-0.5">
+                <div
+                  className="flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-bold text-white shrink-0"
+                  style={{ backgroundColor: accent }}
+                >
+                  {(user.user_metadata?.full_name || user.email || "U")[0].toUpperCase()}
+                </div>
+                <span className="absolute -top-0.5 -right-0.5 h-1.5 w-1.5 rounded-full bg-emerald-500 ring-1 ring-background" />
+              </div>
+            ) : (
+              <UserIcon className="h-4 w-4 mb-0.5 text-foreground" />
+            )}
+            <span className={user ? "" : "text-foreground font-bold"}>
+              {user ? "Akun" : "Masuk"}
+            </span>
           </button>
         </div>
       </nav>
