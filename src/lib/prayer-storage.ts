@@ -2,6 +2,7 @@ import type { DailyPrayerRecord, Prayer30DayStats, PrayerTimeKey } from "@/types
 import { formatDateKey, getTodayKey } from "@/lib/journal-storage"
 
 export const STORAGE_PRAYERS_KEY = "jurnalmee_prayer_records"
+export const STORAGE_CLEAN_INIT_KEY = "jurnalmee_prayer_start_today_v1"
 
 export interface PrayerTimeConfig {
   key: PrayerTimeKey
@@ -199,79 +200,26 @@ export function calculate30DayPrayerStats(
 }
 
 /**
- * Generate sampel data sholat 30 hari yang realistis jika pengguna baru pertama kali membuka
+ * Inisialisasi awal: mulai bersih dari hari ini (tanpa data simulasi masa lalu)
  */
 export function generateDefaultPrayerRecords(refDate: Date = new Date()): Record<string, DailyPrayerRecord> {
-  const records: Record<string, DailyPrayerRecord> = {}
-
-  // Buat data 30 hari ke belakang dengan variasi sholat
-  for (let i = 29; i >= 0; i--) {
-    const d = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate() - i)
-    const key = formatDateKey(d)
-
-    if (i === 0) {
-      // Hari ini: isi Subuh & Dzuhur sebagai awalan natural
-      records[key] = {
-        dateKey: key,
-        subuh: true,
-        dzuhur: true,
-        ashar: false,
-        maghrib: false,
-        isya: false,
-        updatedAt: new Date().toISOString(),
-      }
-    } else if (i <= 5) {
-      // 5 hari terakhir: rajin 5 waktu
-      records[key] = {
-        dateKey: key,
-        subuh: true,
-        dzuhur: true,
-        ashar: true,
-        maghrib: true,
-        isya: true,
-        updatedAt: new Date().toISOString(),
-      }
-    } else if (i % 7 === 0) {
-      // Hari libur / weekend: 4 waktu
-      records[key] = {
-        dateKey: key,
-        subuh: true,
-        dzuhur: true,
-        ashar: false,
-        maghrib: true,
-        isya: true,
-        updatedAt: new Date().toISOString(),
-      }
-    } else if (i % 4 === 0) {
-      // Terlewat 1 waktu
-      records[key] = {
-        dateKey: key,
-        subuh: true,
-        dzuhur: true,
-        ashar: true,
-        maghrib: true,
-        isya: false,
-        updatedAt: new Date().toISOString(),
-      }
-    } else {
-      // Umumnya lengkap
-      records[key] = {
-        dateKey: key,
-        subuh: true,
-        dzuhur: true,
-        ashar: true,
-        maghrib: true,
-        isya: true,
-        updatedAt: new Date().toISOString(),
-      }
-    }
+  const todayKey = formatDateKey(refDate)
+  return {
+    [todayKey]: {
+      dateKey: todayKey,
+      subuh: false,
+      dzuhur: false,
+      ashar: false,
+      maghrib: false,
+      isya: false,
+      updatedAt: new Date().toISOString(),
+    },
   }
-
-  return records
 }
 
 /**
- * Muat data absen sholat dari localStorage
+ * Muat data absen sholat dari localStorage.
+ * Bersihkan data simulasi lama secara otomatis sehingga pengguna mulai murni dari hari ini.
  */
 export function loadPrayerRecords(): Record<string, DailyPrayerRecord> {
   if (typeof window === "undefined") {
@@ -279,6 +227,15 @@ export function loadPrayerRecords(): Record<string, DailyPrayerRecord> {
   }
 
   try {
+    const isCleaned = localStorage.getItem(STORAGE_CLEAN_INIT_KEY) === "true"
+    if (!isCleaned) {
+      // Bersihkan cache lama agar mulai murni hari ini
+      const defaults = generateDefaultPrayerRecords()
+      localStorage.setItem(STORAGE_PRAYERS_KEY, JSON.stringify(defaults))
+      localStorage.setItem(STORAGE_CLEAN_INIT_KEY, "true")
+      return defaults
+    }
+
     const raw = localStorage.getItem(STORAGE_PRAYERS_KEY)
     if (raw) {
       const parsed = JSON.parse(raw)
