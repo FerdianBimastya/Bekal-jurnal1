@@ -14,6 +14,8 @@ import {
   CheckCircle2,
   Download,
   Wallet,
+  Cloud,
+  User as UserIcon,
 } from "lucide-react"
 import confetti from "canvas-confetti"
 import { TearOffCalendar, type CalendarNote, type CalendarNotes, type NoteColor } from "@/components/ui/tear-off-calendar"
@@ -22,7 +24,19 @@ import { DailyExpensesSection } from "@/components/DailyExpensesSection"
 import { DailyPrayerSection } from "@/components/DailyPrayerSection"
 import { FinanceOverview } from "@/components/FinanceOverview"
 import { ArchiveMemoriesSection } from "@/components/ArchiveMemoriesSection"
+import { AuthModal } from "@/components/AuthModal"
+import type { User } from "@supabase/supabase-js"
 import type { DailyJournalDetail, DailyPrayerRecord, ExpenseItem, PhotoItem } from "@/types/journal"
+import {
+  getCurrentUser,
+  getSupabase,
+  saveDetailToCloud,
+  saveNoteToCloud,
+  savePrayerToCloud,
+  syncDetailsFromCloud,
+  syncNotesFromCloud,
+  syncPrayersFromCloud,
+} from "@/lib/supabase"
 import {
   loadPrayerRecords,
   savePrayerRecords,
@@ -52,6 +66,11 @@ export default function App() {
   const [activeTab, setActiveTab] = React.useState<"calendar" | "finance" | "history">("calendar")
   const [toastMessage, setToastMessage] = React.useState<string | null>(null)
   const toastTimerRef = React.useRef<number | null>(null)
+
+  // Supabase Auth & Cloud Sync
+  const [user, setUser] = React.useState<User | null>(null)
+  const [isAuthModalOpen, setIsAuthModalOpen] = React.useState(false)
+  const [isSyncing, setIsSyncing] = React.useState(false)
 
   // PWA standalone detection & install prompt
   const [deferredPrompt, setDeferredPrompt] = React.useState<any>(null)
@@ -104,6 +123,72 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: "instant" })
   }, [activeTab])
 
+  // Handler Sinkronisasi Data dengan Supabase Cloud (RLS Private)
+  const handleSyncWithCloud = React.useCallback(async (targetUser: User) => {
+    setIsSyncing(true)
+    try {
+      // 1. Sholat
+      const cloudPrayers = await syncPrayersFromCloud(targetUser.id)
+      if (cloudPrayers && Object.keys(cloudPrayers).length > 0) {
+        setPrayers((prev) => {
+          const merged = { ...prev, ...cloudPrayers }
+          savePrayerRecords(merged)
+          return merged
+        })
+      }
+
+      // 2. Catatan Kalender
+      const cloudNotes = await syncNotesFromCloud(targetUser.id)
+      if (cloudNotes && Object.keys(cloudNotes).length > 0) {
+        setNotes((prev) => {
+          const merged = { ...prev, ...cloudNotes }
+          saveNotesToStorage(merged)
+          return merged
+        })
+      }
+
+      // 3. Detail Jurnal (Pengeluaran, Foto, Mood)
+      const cloudDetails = await syncDetailsFromCloud(targetUser.id)
+      if (cloudDetails && Object.keys(cloudDetails).length > 0) {
+        setDetails((prev) => {
+          const merged = { ...prev, ...cloudDetails }
+          saveDetailsToStorage(merged)
+          return merged
+        })
+      }
+
+      showToast("Data tersinkronisasi dengan Supabase Cloud ☁️")
+    } catch (err) {
+      console.error("Gagal sinkronisasi cloud:", err)
+    } finally {
+      setIsSyncing(false)
+    }
+  }, [])
+
+  // Auto-check auth on mount & listen to login/logout
+  React.useEffect(() => {
+    getCurrentUser().then((u) => {
+      if (u) {
+        setUser(u)
+        handleSyncWithCloud(u)
+      }
+    })
+
+    const client = getSupabase()
+    if (client) {
+      const {
+        data: { subscription },
+      } = client.auth.onAuthStateChange((_event, session) => {
+        const currentUser = session?.user || null
+        setUser(currentUser)
+        if (currentUser) {
+          handleSyncWithCloud(currentUser)
+        }
+      })
+      return () => subscription.unsubscribe()
+    }
+  }, [handleSyncWithCloud])
+
   const showToast = (msg: string) => {
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current)
     setToastMessage(msg)
@@ -141,6 +226,9 @@ export default function App() {
   ) => {
     setNotes(allNotes)
     saveNotesToStorage(allNotes)
+    if (user) {
+      saveNoteToCloud(user.id, _dateKey, note)
+    }
 
     if (note && note.text.trim()) {
       const nextStreak = calculateDailyStreak(allNotes)
@@ -193,6 +281,9 @@ export default function App() {
     }
     setDetails(nextDetails)
     saveDetailsToStorage(nextDetails)
+    if (user) {
+      saveDetailToCloud(user.id, detail)
+    }
   }
 
   // Handle Expenses update for selected date
@@ -425,6 +516,34 @@ export default function App() {
                 <span className="hidden min-[480px]:inline">Pasang App</span>
               </button>
             )}
+
+            {/* User Account & Cloud Sync Button */}
+            <button
+              type="button"
+              onClick={() => setIsAuthModalOpen(true)}
+              className="flex items-center gap-1.5 rounded-full border border-border bg-card px-2 sm:px-2.5 py-1 text-xs font-semibold hover:bg-muted transition-colors cursor-pointer active:scale-95 shadow-2xs"
+              title={user ? `Akun: ${user.email} (Tersinkron Cloud)` : "Masuk / Sinkronisasi Cloud"}
+            >
+              {user ? (
+                <>
+                  <div
+                    className="flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold text-white shrink-0"
+                    style={{ backgroundColor: accent }}
+                  >
+                    {(user.user_metadata?.full_name || user.email || "U")[0].toUpperCase()}
+                  </div>
+                  <span className="hidden lg:inline max-w-[90px] truncate text-foreground">
+                    {user.user_metadata?.full_name || user.email?.split("@")[0]}
+                  </span>
+                  <Cloud className="h-3 w-3 text-emerald-500 shrink-0" />
+                </>
+              ) : (
+                <>
+                  <UserIcon className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                  <span className="hidden min-[480px]:inline text-foreground">Masuk</span>
+                </>
+              )}
+            </button>
           </div>
         </div>
 
@@ -527,6 +646,9 @@ export default function App() {
                 onUpdatePrayers={(newPrayers) => {
                   setPrayers(newPrayers)
                   savePrayerRecords(newPrayers)
+                  if (user && newPrayers[selectedDateKey]) {
+                    savePrayerToCloud(user.id, newPrayers[selectedDateKey])
+                  }
                 }}
                 accentColor={accent}
                 onSelectDate={(key) => setSelectedDateKey(key)}
@@ -632,6 +754,23 @@ export default function App() {
           </button>
         </div>
       </nav>
+
+      {/* Auth & Cloud Sync Modal */}
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+        user={user}
+        onUserChange={(newUser) => {
+          setUser(newUser)
+          if (newUser) {
+            handleSyncWithCloud(newUser)
+          }
+        }}
+        onManualSync={() => {
+          if (user) handleSyncWithCloud(user)
+        }}
+        accentColor={accent}
+      />
     </div>
   )
 }
