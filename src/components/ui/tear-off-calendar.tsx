@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { CaretDoubleDown, CaretLeft, CaretRight, Plus, PushPin, Trash, X } from "@phosphor-icons/react";
+import type { DailyPrayerRecord } from "@/types/journal";
 
 function cn(...classes: Array<string | false | null | undefined>) {
   return classes.filter(Boolean).join(" ");
@@ -31,6 +32,8 @@ export interface TearOffCalendarProps extends React.HTMLAttributes<HTMLDivElemen
   onSaveNote?: (dateKey: string, note: CalendarNote | null, allNotes: CalendarNotes) => void;
   /** Current streak status to display on calendar */
   streak?: { count: number; isActive: boolean };
+  /** Data absen sholat 5 waktu untuk indikator titik / badge per tanggal */
+  prayers?: Record<string, DailyPrayerRecord>;
   /** Fires with the first day of the month that is now on top */
   onMonthChange?: (month: Date) => void;
   /** Fires with the month that was just torn off */
@@ -800,6 +803,7 @@ interface FaceProps {
   todayKey: string;
   selectedKey: string;
   notes: CalendarNotes;
+  prayers?: Record<string, DailyPrayerRecord>;
   interactive: boolean;
   zoomKey: string | null;
   zoomOpen: boolean;
@@ -816,7 +820,7 @@ interface FaceProps {
 }
 
 const SheetFace = React.memo(function SheetFace(props: FaceProps) {
-  const { year, month, weekStartsOn, names, todayKey, selectedKey, notes, interactive, zoomKey, zoomOpen, draft, fresh, leaving, onDay, onJump, onDraft, onPin, onSave, onCancel, onRemove } = props;
+  const { year, month, weekStartsOn, names, todayKey, selectedKey, notes, prayers, interactive, zoomKey, zoomOpen, draft, fresh, leaving, onDay, onJump, onDraft, onPin, onSave, onCancel, onRemove } = props;
   const view = React.useRef<HTMLDivElement>(null);
   const layer = React.useRef<HTMLDivElement>(null);
   const grid = React.useRef<HTMLDivElement>(null);
@@ -951,6 +955,14 @@ const SheetFace = React.memo(function SheetFace(props: FaceProps) {
             const active = cell.inMonth && cell.key === zoomKey;
             const note = cell.inMonth ? (active ? (draft ?? notes[cell.key]) : notes[cell.key]) : undefined;
             const tilt = ((cell.day * 37) % 9) - 4;
+            const dayPrayer = cell.inMonth ? prayers?.[cell.key] : undefined;
+            const prayerPoints = dayPrayer ? (
+              (dayPrayer.subuh ? 1 : 0) +
+              (dayPrayer.dzuhur ? 1 : 0) +
+              (dayPrayer.ashar ? 1 : 0) +
+              (dayPrayer.maghrib ? 1 : 0) +
+              (dayPrayer.isya ? 1 : 0)
+            ) : 0;
             return (
               <div
                 key={cell.key}
@@ -978,6 +990,20 @@ const SheetFace = React.memo(function SheetFace(props: FaceProps) {
                 <span className="toc-num" aria-hidden>
                   {pad2(cell.day)}
                 </span>
+
+                {/* 5 mini dots prayer indicators */}
+                {cell.inMonth && prayerPoints > 0 && !active && (
+                  <div
+                    className="pointer-events-none absolute bottom-1 left-1/2 -translate-x-1/2 z-[3] flex items-center gap-[2px] rounded-full bg-background/85 px-1 py-0.5 backdrop-blur-[2px] shadow-xs"
+                    title={`Bekal Sholat: ${prayerPoints}/5 waktu`}
+                  >
+                    <span className={`h-1 w-1 rounded-full ${dayPrayer?.subuh ? "bg-emerald-500 shadow-xs" : "bg-stone-300 dark:bg-stone-700"}`} />
+                    <span className={`h-1 w-1 rounded-full ${dayPrayer?.dzuhur ? "bg-emerald-500 shadow-xs" : "bg-stone-300 dark:bg-stone-700"}`} />
+                    <span className={`h-1 w-1 rounded-full ${dayPrayer?.ashar ? "bg-emerald-500 shadow-xs" : "bg-stone-300 dark:bg-stone-700"}`} />
+                    <span className={`h-1 w-1 rounded-full ${dayPrayer?.maghrib ? "bg-emerald-500 shadow-xs" : "bg-stone-300 dark:bg-stone-700"}`} />
+                    <span className={`h-1 w-1 rounded-full ${dayPrayer?.isya ? "bg-emerald-500 shadow-xs" : "bg-stone-300 dark:bg-stone-700"}`} />
+                  </div>
+                )}
 
                 {/* Grid view: mini note */}
                 {note && !active && (
@@ -1132,6 +1158,7 @@ export function TearOffCalendar({
   onNotesChange,
   onSaveNote,
   streak,
+  prayers,
   onMonthChange,
   onTear,
   onSelectDay,
@@ -1487,7 +1514,7 @@ export function TearOffCalendar({
                   hint={idx === 0}
                   locked={!!zoomKey}
                   stubShape={STUB_SHAPES[torn % STUB_SHAPES.length]}
-                  loose={<SheetFace year={m.getFullYear()} month={m.getMonth()} weekStartsOn={weekStartsOn} names={names} todayKey={todayKey} selectedKey={isTop ? selectedKey : ""} notes={notes} interactive={false} zoomKey={null} zoomOpen={false} draft={null} fresh={false} leaving={false} onDay={onDay} onJump={jumpToMonth} onDraft={setDraft} onPin={onPin} onSave={onSave} onCancel={onCancel} onRemove={onRemove} />}
+                  loose={<SheetFace year={m.getFullYear()} month={m.getMonth()} weekStartsOn={weekStartsOn} names={names} todayKey={todayKey} selectedKey={isTop ? selectedKey : ""} notes={notes} prayers={prayers} interactive={false} zoomKey={null} zoomOpen={false} draft={null} fresh={false} leaving={false} onDay={onDay} onJump={jumpToMonth} onDraft={setDraft} onPin={onPin} onSave={onSave} onCancel={onCancel} onRemove={onRemove} />}
                   onTorn={handleTorn}
                   onFallen={handleFallen}
                 >
@@ -1499,6 +1526,7 @@ export function TearOffCalendar({
                     todayKey={todayKey}
                     selectedKey={isTop ? selectedKey : ""}
                     notes={notes}
+                    prayers={prayers}
                     interactive={isTop && !zoomKey}
                     zoomKey={isTop ? zoomKey : null}
                     zoomOpen={isTop && zoomOpen}

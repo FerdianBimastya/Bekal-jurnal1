@@ -36,6 +36,38 @@ export interface PhotoItem {
   createdAt?: string
 }
 
+export type PrayerTimeKey = "subuh" | "dzuhur" | "ashar" | "maghrib" | "isya"
+
+export interface DailyPrayerRecord {
+  dateKey: string // YYYY-MM-DD
+  subuh: boolean
+  dzuhur: boolean
+  ashar: boolean
+  maghrib: boolean
+  isya: boolean
+  updatedAt?: string
+}
+
+export interface Prayer30DayStats {
+  totalCompleted: number // out of 150
+  targetTotal: number // 150
+  percentage: number // 0 - 100
+  formattedPercentage: string // "100%", "85.3%", "0%"
+  status: "excellent" | "good" | "need_improvement"
+  badgeText: string
+  colorTheme: {
+    badge: string
+    bar: string
+    ring: string
+    text: string
+  }
+  motivationalMessage: string
+  perfectDaysCount: number
+  activeDaysCount: number
+  startDateKey: string
+  endDateKey: string
+}
+
 export interface DailyJournalDetail {
   dateKey: string // YYYY-MM-DD
   title?: string
@@ -45,6 +77,7 @@ export interface DailyJournalDetail {
   habits?: HabitItem[]
   expenses?: ExpenseItem[]
   photos?: PhotoItem[]
+  prayers?: DailyPrayerRecord
   photoUrl?: string
   photoCaption?: string
   tags?: string[]

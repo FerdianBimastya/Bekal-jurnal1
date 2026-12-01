@@ -19,9 +19,15 @@ import confetti from "canvas-confetti"
 import { TearOffCalendar, type CalendarNote, type CalendarNotes, type NoteColor } from "@/components/ui/tear-off-calendar"
 import { PhotoMemorySection } from "@/components/PhotoMemorySection"
 import { DailyExpensesSection } from "@/components/DailyExpensesSection"
+import { DailyPrayerSection } from "@/components/DailyPrayerSection"
 import { FinanceOverview } from "@/components/FinanceOverview"
 import { ArchiveMemoriesSection } from "@/components/ArchiveMemoriesSection"
-import type { DailyJournalDetail, ExpenseItem, PhotoItem } from "@/types/journal"
+import type { DailyJournalDetail, DailyPrayerRecord, ExpenseItem, PhotoItem } from "@/types/journal"
+import {
+  loadPrayerRecords,
+  savePrayerRecords,
+  calculate30DayPrayerStats,
+} from "@/lib/prayer-storage"
 import {
   ACCENT_PRESETS,
   DEFAULT_ACCENT,
@@ -39,6 +45,7 @@ export default function App() {
   const initial = React.useMemo(() => loadInitialData(), [])
   const [notes, setNotes] = React.useState<CalendarNotes>(initial.notes)
   const [details, setDetails] = React.useState<Record<string, DailyJournalDetail>>(initial.details)
+  const [prayers, setPrayers] = React.useState<Record<string, DailyPrayerRecord>>(() => loadPrayerRecords())
   const [accent, setAccent] = React.useState<string>(initial.accent || DEFAULT_ACCENT)
   const [selectedDateKey, setSelectedDateKey] = React.useState<string>(getTodayKey())
   const [isDarkMode, setIsDarkMode] = React.useState<boolean>(false)
@@ -79,6 +86,9 @@ export default function App() {
 
   // Hitung daily streak secara dinamis berdasarkan catatan kalender
   const streakInfo = React.useMemo(() => calculateDailyStreak(notes), [notes])
+
+  // Hitung statistik bekal ibadah 30 hari
+  const prayerStats = React.useMemo(() => calculate30DayPrayerStats(prayers), [prayers])
 
   // Toggle dark mode class on document element
   React.useEffect(() => {
@@ -315,6 +325,14 @@ export default function App() {
                 </span>
               )}
               <span className="text-border">|</span>
+              <div
+                className="flex items-center gap-1 font-semibold text-emerald-600 dark:text-emerald-400"
+                title={`Bekal Ibadah (30 Hari): ${prayerStats.totalCompleted}/150 sholat (${prayerStats.formattedPercentage})`}
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>Bekal: {prayerStats.formattedPercentage}</span>
+              </div>
+              <span className="text-border">|</span>
               <button
                 type="button"
                 onClick={() => setActiveTab("finance")}
@@ -349,6 +367,14 @@ export default function App() {
                   <span>0</span>
                 </span>
               )}
+              <span className="text-border/80">|</span>
+              <span
+                className="flex items-center gap-0.5 text-emerald-600 dark:text-emerald-400 font-bold"
+                title={`Bekal Ibadah: ${prayerStats.formattedPercentage}`}
+              >
+                <Sparkles className="h-3 w-3" />
+                <span>{prayerStats.formattedPercentage}</span>
+              </span>
               <span className="text-border/80">|</span>
               <button
                 type="button"
@@ -481,6 +507,7 @@ export default function App() {
                 <TearOffCalendar
                   accent={accent}
                   notes={notes}
+                  prayers={prayers}
                   streak={streakInfo}
                   onNotesChange={handleNotesChange}
                   onSaveNote={handleSaveCalendarNote}
@@ -488,6 +515,20 @@ export default function App() {
                   onSelectDay={(key) => setSelectedDateKey(key)}
                 />
               </div>
+            </section>
+
+            {/* Absen Sholat 5 Waktu & Bekal Ibadah (30 Hari) */}
+            <section className="mx-auto max-w-4xl">
+              <DailyPrayerSection
+                dateKey={selectedDateKey}
+                prayers={prayers}
+                onUpdatePrayers={(newPrayers) => {
+                  setPrayers(newPrayers)
+                  savePrayerRecords(newPrayers)
+                }}
+                accentColor={accent}
+                onSelectDate={(key) => setSelectedDateKey(key)}
+              />
             </section>
 
             {/* Pengeluaran Hari Ini (Tepat di bawah kalender) */}
