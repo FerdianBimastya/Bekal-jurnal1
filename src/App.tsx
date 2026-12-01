@@ -426,16 +426,16 @@ export default function App() {
           </div>
         </div>
 
-        {/* Motivational Quote Banner */}
+        {/* Motivational Quote Banner (Desktop & Tablet) */}
         {activeTab === "calendar" ? (
-          <div className="border-t border-border/60 bg-muted/40 px-3 py-1.5 sm:px-4 sm:py-2 text-center text-[11px] sm:text-xs backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="hidden sm:block border-t border-border/60 bg-muted/40 px-3 py-1.5 sm:px-4 sm:py-2 text-center text-[11px] sm:text-xs backdrop-blur-sm animate-in fade-in duration-200">
             <span className="font-bold text-primary">💡 Pengingat:</span>{" "}
             <span className="italic font-medium text-foreground/90">
               &ldquo;Jangan hanya menjadi penonton di harimu sendiri. Lakukan sesuatu, sekecil apa pun itu.&rdquo;
             </span>
           </div>
         ) : activeTab === "history" ? (
-          <div className="border-t border-border/60 bg-muted/40 px-3 py-1.5 sm:px-4 sm:py-2 text-center text-[11px] sm:text-xs backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="hidden sm:block border-t border-border/60 bg-muted/40 px-3 py-1.5 sm:px-4 sm:py-2 text-center text-[11px] sm:text-xs backdrop-blur-sm animate-in fade-in duration-200">
             <span className="font-bold text-primary">🎞️ Pengingat:</span>{" "}
             <span className="italic font-medium text-foreground/90">
               &ldquo;Hari yang kau anggap biasa saja hari ini adalah momen yang akan kamu rindukan suatu saat nanti, maka abadikanlah.&rdquo;
@@ -445,7 +445,7 @@ export default function App() {
       </header>
 
       {/* Main Body */}
-      <main className="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-8 pb-28 sm:pb-12 w-full min-w-0 overflow-x-hidden">
+      <main className="mx-auto max-w-7xl px-3 py-3 sm:px-6 sm:py-8 pb-24 sm:pb-12 w-full min-w-0 overflow-x-hidden">
         {/* Desktop Navigation Tabs */}
         <div className="hidden sm:flex mb-8 flex-wrap items-center justify-center gap-2">
           <button
@@ -487,10 +487,10 @@ export default function App() {
         </div>
 
         {activeTab === "calendar" ? (
-          <div className="space-y-8 sm:space-y-10">
+          <div className="space-y-4 sm:space-y-8">
             {/* Interactive Tear-Off Calendar Section */}
-            <section className="space-y-4">
-              <div className="mx-auto max-w-2xl text-center">
+            <section className="space-y-2 sm:space-y-4">
+              <div className="mx-auto max-w-2xl text-center hidden sm:block">
                 <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-normal tracking-tight text-foreground leading-snug">
                   <span>Lepaskan yang Berlalu, </span>
                   <span
