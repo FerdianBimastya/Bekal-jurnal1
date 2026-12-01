@@ -6,7 +6,6 @@ import {
   Sunset,
   Moon,
   CheckCircle2,
-  Circle,
   Sparkles,
   CalendarDays,
   RotateCcw,
@@ -36,7 +35,7 @@ export const DailyPrayerSection: React.FC<DailyPrayerSectionProps> = ({
   dateKey,
   prayers,
   onUpdatePrayers,
-  accentColor = "#10b981",
+  accentColor = "#ff3d4a",
   onSelectDate,
 }) => {
   const [showHistory, setShowHistory] = React.useState(false)
@@ -85,7 +84,7 @@ export const DailyPrayerSection: React.FC<DailyPrayerSectionProps> = ({
           particleCount: 50,
           spread: 70,
           origin: { y: 0.6 },
-          colors: ["#10b981", "#34d399", "#f59e0b", "#ffd700", "#6366f1"],
+          colors: [accentColor, "#ffd700", "#38bdf8", "#ec4899", "#ffffff"],
         })
       } catch {
         // ignore
@@ -118,7 +117,7 @@ export const DailyPrayerSection: React.FC<DailyPrayerSectionProps> = ({
         particleCount: 65,
         spread: 80,
         origin: { y: 0.55 },
-        colors: ["#10b981", "#3b82f6", "#f59e0b", "#ffd700"],
+        colors: [accentColor, "#ffd700", "#38bdf8", "#ffffff"],
       })
     } catch {
       // ignore
@@ -187,25 +186,27 @@ export const DailyPrayerSection: React.FC<DailyPrayerSectionProps> = ({
 
   return (
     <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-border bg-card p-3.5 sm:p-6 shadow-sm transition-all hover:shadow-md">
-      {/* Glow ambient background dekoratif halus */}
+      {/* Glow ambient background dekoratif yang tersinkronisasi dengan accentColor */}
       <div
-        className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full opacity-25 blur-3xl transition-colors"
+        className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full opacity-25 blur-3xl transition-all duration-500"
         style={{
-          background:
-            stats.percentage >= 80
-              ? "radial-gradient(circle, #10b981 0%, transparent 70%)"
-              : stats.percentage >= 50
-              ? "radial-gradient(circle, #f59e0b 0%, transparent 70%)"
-              : "radial-gradient(circle, #f97316 0%, transparent 70%)",
+          background: `radial-gradient(circle, ${accentColor} 0%, transparent 70%)`,
         }}
       />
 
       {/* ------------------------------------------------------------- */}
-      {/* HEADER RINGKAS & DINAMIS (MOBILE-OPTIMIZED)                    */}
+      {/* HEADER RINGKAS & TERSINKRONISASI TEMA                          */}
       {/* ------------------------------------------------------------- */}
       <div className="flex items-center justify-between gap-2.5 pb-3 sm:pb-4 border-b border-border/60">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-xl sm:rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
+          <div
+            className="flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-xl sm:rounded-2xl border shrink-0 transition-colors duration-300"
+            style={{
+              backgroundColor: `${accentColor}18`,
+              color: accentColor,
+              borderColor: `${accentColor}35`,
+            }}
+          >
             <Sparkles className="h-4 w-4 sm:h-5 sm:w-5" />
           </div>
           <div>
@@ -214,7 +215,12 @@ export const DailyPrayerSection: React.FC<DailyPrayerSectionProps> = ({
                 Bekal Ibadah
               </h3>
               <span
-                className={`inline-flex items-center rounded-full border px-2 py-0.2 sm:px-2.5 sm:py-0.5 text-[10px] sm:text-[11px] font-bold ${stats.colorTheme.badge}`}
+                className="inline-flex items-center rounded-full border px-2 py-0.2 sm:px-2.5 sm:py-0.5 text-[10px] sm:text-[11px] font-bold transition-colors duration-300"
+                style={{
+                  backgroundColor: `${accentColor}14`,
+                  color: accentColor,
+                  borderColor: `${accentColor}40`,
+                }}
               >
                 {stats.badgeText}
               </span>
@@ -225,29 +231,33 @@ export const DailyPrayerSection: React.FC<DailyPrayerSectionProps> = ({
           </div>
         </div>
 
-        {/* Big percentage & points badge */}
+        {/* Big percentage & points badge sinkron dengan accentColor */}
         <div className="flex flex-col items-end shrink-0">
           <div className="flex items-baseline gap-1">
             <span
-              className={`font-serif text-xl sm:text-2xl font-extrabold tracking-tight ${stats.colorTheme.text}`}
+              className="font-serif text-xl sm:text-2xl font-extrabold tracking-tight transition-colors duration-300"
+              style={{ color: accentColor }}
             >
               {stats.formattedPercentage}
             </span>
           </div>
           <span className="text-[10px] sm:text-[11px] text-muted-foreground font-medium">
-            Hari ini: <strong className="text-foreground">{dailyPoints}/5</strong>
+            Hari ini: <strong style={{ color: accentColor }}>{dailyPoints}/5</strong>
           </span>
         </div>
       </div>
 
       {/* ------------------------------------------------------------- */}
-      {/* PROGRESS BAR                                                  */}
+      {/* PROGRESS BAR SINKRON WARNA                                     */}
       {/* ------------------------------------------------------------- */}
       <div className="mt-3 sm:mt-4 space-y-1.5">
         <div className="relative h-2.5 sm:h-3 w-full overflow-hidden rounded-full bg-muted/80 p-0.5 border border-border/70">
           <div
-            className={`h-full rounded-full bg-gradient-to-r transition-all duration-700 ease-out ${stats.colorTheme.bar}`}
-            style={{ width: `${Math.max(stats.percentage, stats.totalCompleted > 0 ? 3 : 0)}%` }}
+            className="h-full rounded-full transition-all duration-700 ease-out shadow-xs"
+            style={{
+              background: `linear-gradient(90deg, ${accentColor}b3, ${accentColor})`,
+              width: `${Math.max(stats.percentage, stats.totalCompleted > 0 ? 3 : 0)}%`,
+            }}
           />
         </div>
 
@@ -256,7 +266,7 @@ export const DailyPrayerSection: React.FC<DailyPrayerSectionProps> = ({
           &ldquo;{stats.motivationalMessage}&rdquo;
         </p>
 
-        {/* Desktop Quick Stats Grid (Hanya tampil di tablet/desktop agar mobile tetap bersih) */}
+        {/* Desktop Quick Stats Grid */}
         <div className="hidden sm:grid sm:grid-cols-4 gap-2 pt-2 text-xs">
           <div className="rounded-xl border border-border/50 bg-muted/20 p-2">
             <div className="text-[11px] text-muted-foreground">Total Sholat</div>
@@ -266,7 +276,7 @@ export const DailyPrayerSection: React.FC<DailyPrayerSectionProps> = ({
           </div>
           <div className="rounded-xl border border-border/50 bg-muted/20 p-2">
             <div className="text-[11px] text-muted-foreground">Hari Lengkap (5/5)</div>
-            <div className="text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
+            <div className="text-sm font-bold mt-0.5" style={{ color: accentColor }}>
               {stats.perfectDaysCount} Hari
             </div>
           </div>
@@ -286,7 +296,7 @@ export const DailyPrayerSection: React.FC<DailyPrayerSectionProps> = ({
       </div>
 
       {/* ------------------------------------------------------------- */}
-      {/* CHECKLIST SHOLAT 5 WAKTU (KOMPAK, RAPI & RAMAH JEMPOL)        */}
+      {/* CHECKLIST SHOLAT 5 WAKTU (TERSIMPAN & SINKRON WARNA TEMA)     */}
       {/* ------------------------------------------------------------- */}
       <div className="mt-4 pt-3.5 border-t border-border/60">
         {/* Subheader Tanggal & Action Button */}
@@ -296,7 +306,13 @@ export const DailyPrayerSection: React.FC<DailyPrayerSectionProps> = ({
               {isToday ? "Sholat Hari Ini" : formatHumanDate(dateKey)}
             </h4>
             {isToday && (
-              <span className="rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 px-1.5 py-0.2 text-[9.5px] font-bold shrink-0">
+              <span
+                className="rounded-full px-1.5 py-0.2 text-[9.5px] font-bold shrink-0 transition-colors duration-300"
+                style={{
+                  backgroundColor: `${accentColor}18`,
+                  color: accentColor,
+                }}
+              >
                 Hari ini
               </span>
             )}
@@ -308,7 +324,12 @@ export const DailyPrayerSection: React.FC<DailyPrayerSectionProps> = ({
               <button
                 type="button"
                 onClick={handleMarkAll}
-                className="flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 px-2 sm:px-2.5 py-0.5 text-[10.5px] sm:text-xs font-bold text-emerald-700 dark:text-emerald-300 transition-all cursor-pointer active:scale-95"
+                className="flex items-center gap-1 rounded-full border px-2 sm:px-2.5 py-0.5 text-[10.5px] sm:text-xs font-bold transition-all cursor-pointer active:scale-95 shadow-2xs"
+                style={{
+                  backgroundColor: `${accentColor}18`,
+                  borderColor: `${accentColor}40`,
+                  color: accentColor,
+                }}
                 title="Tandai semua 5 sholat hari ini"
               >
                 <CheckCheck className="h-3 w-3" />
@@ -340,25 +361,45 @@ export const DailyPrayerSection: React.FC<DailyPrayerSectionProps> = ({
                 onClick={() => handleToggle(prayer.key)}
                 className={`group relative flex flex-col items-center justify-between rounded-xl sm:rounded-2xl border p-2 sm:p-3 text-center transition-all duration-200 cursor-pointer select-none active:scale-95 min-h-[76px] sm:min-h-[96px] ${
                   isCompleted
-                    ? "border-emerald-500/60 bg-emerald-500/[0.09] dark:bg-emerald-950/40 shadow-xs"
+                    ? "shadow-xs"
                     : "border-border/70 bg-card hover:border-foreground/30 hover:bg-muted/40"
                 }`}
+                style={
+                  isCompleted
+                    ? {
+                        borderColor: `${accentColor}80`,
+                        backgroundColor: `${accentColor}14`,
+                      }
+                    : undefined
+                }
               >
                 {/* Icon with Check indicator */}
                 <div className="relative">
                   <div
                     className={`flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center rounded-lg sm:rounded-xl border transition-colors ${
                       isCompleted
-                        ? "bg-emerald-500 text-white border-emerald-500 shadow-xs"
+                        ? "text-white shadow-xs"
                         : "bg-muted/80 text-muted-foreground border-border group-hover:text-foreground"
                     }`}
+                    style={
+                      isCompleted
+                        ? {
+                            backgroundColor: accentColor,
+                            borderColor: accentColor,
+                            color: "#ffffff",
+                          }
+                        : undefined
+                    }
                   >
                     {renderIcon(prayer.iconType, isCompleted)}
                   </div>
 
                   {/* Micro Badge Check */}
                   {isCompleted && (
-                    <span className="absolute -bottom-1 -right-1 flex h-3.5 w-3.5 sm:h-4 sm:w-4 items-center justify-center rounded-full bg-emerald-600 text-white shadow-xs">
+                    <span
+                      className="absolute -bottom-1 -right-1 flex h-3.5 w-3.5 sm:h-4 sm:w-4 items-center justify-center rounded-full text-white shadow-xs"
+                      style={{ backgroundColor: accentColor }}
+                    >
                       <CheckCircle2 className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
                     </span>
                   )}
@@ -368,10 +409,9 @@ export const DailyPrayerSection: React.FC<DailyPrayerSectionProps> = ({
                 <div className="mt-1.5 sm:mt-2 w-full">
                   <span
                     className={`block text-[11px] sm:text-xs font-bold tracking-tight truncate ${
-                      isCompleted
-                        ? "text-emerald-700 dark:text-emerald-300 font-extrabold"
-                        : "text-foreground"
+                      isCompleted ? "font-extrabold" : "text-foreground"
                     }`}
+                    style={isCompleted ? { color: accentColor } : undefined}
                   >
                     {prayer.name}
                   </span>
@@ -386,7 +426,7 @@ export const DailyPrayerSection: React.FC<DailyPrayerSectionProps> = ({
       </div>
 
       {/* ------------------------------------------------------------- */}
-      {/* REKAP 30 HARI (TERLIPAT RAPI, TIDAK MEMENUHI LAYAR)          */}
+      {/* REKAP 30 HARI (TERLIPAT RAPI, SINKRON TEMA)                   */}
       {/* ------------------------------------------------------------- */}
       <div className="mt-3.5 pt-2.5 border-t border-border/50">
         <button
@@ -395,7 +435,7 @@ export const DailyPrayerSection: React.FC<DailyPrayerSectionProps> = ({
           className="flex w-full items-center justify-between rounded-lg p-1 text-[11px] sm:text-xs font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
         >
           <span className="flex items-center gap-1.5">
-            <CalendarDays className="h-3.5 w-3.5 text-primary" />
+            <CalendarDays className="h-3.5 w-3.5" style={{ color: accentColor }} />
             <span>Lihat Riwayat 30 Hari</span>
             <span className="text-[10px] text-muted-foreground/80 font-normal">
               ({stats.perfectDaysCount} hari 5/5)
@@ -433,13 +473,14 @@ export const DailyPrayerSection: React.FC<DailyPrayerSectionProps> = ({
                   >
                     <span className="text-[10px] font-semibold text-foreground">{displayDate}</span>
                     <span
-                      className={`text-[9px] font-bold px-1 rounded mt-0.5 ${
+                      className="text-[9px] font-bold px-1 rounded mt-0.5"
+                      style={
                         isFull
-                          ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+                          ? { backgroundColor: `${accentColor}25`, color: accentColor }
                           : item.points > 0
-                          ? "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
-                          : "text-muted-foreground"
-                      }`}
+                          ? { backgroundColor: `${accentColor}12`, color: accentColor }
+                          : undefined
+                      }
                     >
                       {item.points}/5
                     </span>

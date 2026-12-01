@@ -997,11 +997,26 @@ const SheetFace = React.memo(function SheetFace(props: FaceProps) {
                     className="pointer-events-none absolute bottom-1 left-1/2 -translate-x-1/2 z-[3] flex items-center gap-[2px] rounded-full bg-background/85 px-1 py-0.5 backdrop-blur-[2px] shadow-xs"
                     title={`Bekal Sholat: ${prayerPoints}/5 waktu`}
                   >
-                    <span className={`h-1 w-1 rounded-full ${dayPrayer?.subuh ? "bg-emerald-500 shadow-xs" : "bg-stone-300 dark:bg-stone-700"}`} />
-                    <span className={`h-1 w-1 rounded-full ${dayPrayer?.dzuhur ? "bg-emerald-500 shadow-xs" : "bg-stone-300 dark:bg-stone-700"}`} />
-                    <span className={`h-1 w-1 rounded-full ${dayPrayer?.ashar ? "bg-emerald-500 shadow-xs" : "bg-stone-300 dark:bg-stone-700"}`} />
-                    <span className={`h-1 w-1 rounded-full ${dayPrayer?.maghrib ? "bg-emerald-500 shadow-xs" : "bg-stone-300 dark:bg-stone-700"}`} />
-                    <span className={`h-1 w-1 rounded-full ${dayPrayer?.isya ? "bg-emerald-500 shadow-xs" : "bg-stone-300 dark:bg-stone-700"}`} />
+                    <span
+                      className={`h-1 w-1 rounded-full shadow-xs transition-colors ${!dayPrayer?.subuh ? "bg-stone-300 dark:bg-stone-700" : ""}`}
+                      style={dayPrayer?.subuh ? { backgroundColor: "var(--toc-accent, #ff3d4a)" } : undefined}
+                    />
+                    <span
+                      className={`h-1 w-1 rounded-full shadow-xs transition-colors ${!dayPrayer?.dzuhur ? "bg-stone-300 dark:bg-stone-700" : ""}`}
+                      style={dayPrayer?.dzuhur ? { backgroundColor: "var(--toc-accent, #ff3d4a)" } : undefined}
+                    />
+                    <span
+                      className={`h-1 w-1 rounded-full shadow-xs transition-colors ${!dayPrayer?.ashar ? "bg-stone-300 dark:bg-stone-700" : ""}`}
+                      style={dayPrayer?.ashar ? { backgroundColor: "var(--toc-accent, #ff3d4a)" } : undefined}
+                    />
+                    <span
+                      className={`h-1 w-1 rounded-full shadow-xs transition-colors ${!dayPrayer?.maghrib ? "bg-stone-300 dark:bg-stone-700" : ""}`}
+                      style={dayPrayer?.maghrib ? { backgroundColor: "var(--toc-accent, #ff3d4a)" } : undefined}
+                    />
+                    <span
+                      className={`h-1 w-1 rounded-full shadow-xs transition-colors ${!dayPrayer?.isya ? "bg-stone-300 dark:bg-stone-700" : ""}`}
+                      style={dayPrayer?.isya ? { backgroundColor: "var(--toc-accent, #ff3d4a)" } : undefined}
+                    />
                   </div>
                 )}
 

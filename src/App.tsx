@@ -326,7 +326,8 @@ export default function App() {
               )}
               <span className="text-border">|</span>
               <div
-                className="flex items-center gap-1 font-semibold text-emerald-600 dark:text-emerald-400"
+                className="flex items-center gap-1 font-semibold transition-colors duration-300"
+                style={{ color: accent }}
                 title={`Bekal Ibadah (30 Hari): ${prayerStats.totalCompleted}/150 sholat (${prayerStats.formattedPercentage})`}
               >
                 <Sparkles className="h-3.5 w-3.5" />
@@ -369,7 +370,8 @@ export default function App() {
               )}
               <span className="text-border/80">|</span>
               <span
-                className="flex items-center gap-0.5 text-emerald-600 dark:text-emerald-400 font-bold"
+                className="flex items-center gap-0.5 font-bold transition-colors duration-300"
+                style={{ color: accent }}
                 title={`Bekal Ibadah: ${prayerStats.formattedPercentage}`}
               >
                 <Sparkles className="h-3 w-3" />
