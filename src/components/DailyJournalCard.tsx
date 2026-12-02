@@ -355,7 +355,6 @@ export const DailyJournalCard: React.FC<DailyJournalCardProps> = ({
               rows={4}
               value={noteText}
               onChange={(e) => setNoteText(e.target.value)}
-              maxLength={140}
               placeholder="Tulis catatan, rencana, atau jejak harimu di kertas bergaris..."
               style={{
                 lineHeight: "32px",
@@ -365,11 +364,11 @@ export const DailyJournalCard: React.FC<DailyJournalCardProps> = ({
                 paddingLeft: "42px",
                 paddingTop: "4px",
               }}
-              className="relative w-full resize-none border-none bg-transparent font-medium text-slate-900 placeholder:text-slate-600/40 focus:outline-none z-10"
+              className="relative w-full resize-y border-none bg-transparent font-medium text-slate-900 placeholder:text-slate-600/40 focus:outline-none z-10"
             />
             <div className="relative mt-1 flex justify-between text-[11px] font-semibold text-amber-950/70 z-10 pl-10">
               <span>Tersinkronisasi dengan kalender sobek di atas</span>
-              <span>{noteText.length}/140</span>
+              <span>{noteText.length} karakter</span>
             </div>
           </div>
 

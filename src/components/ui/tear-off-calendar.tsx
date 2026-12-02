@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { CaretDoubleDown, CaretLeft, CaretRight, Plus, PushPin, Trash, X } from "@phosphor-icons/react";
+import { CaretDoubleDown, CaretLeft, CaretRight, FileText, Plus, PushPin, Trash, X } from "@phosphor-icons/react";
 import type { DailyPrayerRecord } from "@/types/journal";
+import { openMonthlyPdfReport } from "@/lib/monthly-pdf-report";
 
 function cn(...classes: Array<string | false | null | undefined>) {
   return classes.filter(Boolean).join(" ");
@@ -200,7 +201,7 @@ const STYLES = `
 .toc-sticky{position:absolute;inset:0;color:#1e293b;border-radius:4px 4px 22px 4px/4px 4px 12px 4px;box-shadow:0 12px 20px -10px rgba(0,0,0,.5),0 2px 5px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.6);overflow:hidden;transform:translateZ(0);backface-visibility:hidden}
 .toc-notebook-lines{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(90deg,transparent 18px,rgba(239,68,68,0.25) 18px,rgba(239,68,68,0.25) 19px,transparent 19px),repeating-linear-gradient(transparent 0px,transparent 19px,rgba(59,130,246,0.12) 19px,rgba(59,130,246,0.12) 20px);background-position:0 0,0 28px;border-radius:inherit}
 .toc-sticky-curl{position:absolute;right:0;bottom:0;width:38px;height:26px;border-radius:0 0 22px 0/0 0 12px 0;background:linear-gradient(318deg,rgba(0,0,0,.15),rgba(0,0,0,0) 58%);pointer-events:none;z-index:2}
-.toc-sticky textarea{position:absolute;left:22px;top:28px;width:128px;height:120px;margin:0;padding:0;border:0;outline:0;resize:none;overflow:hidden;background:transparent;color:#1e293b;font-family:var(--toc-note-font);font-weight:600;line-height:20px;letter-spacing:0.01em;white-space:pre-wrap;word-break:break-word;-webkit-user-select:text;user-select:text;cursor:text;caret-color:#c2410c;z-index:3;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;transform:translateZ(0);backface-visibility:hidden}
+.toc-sticky textarea{position:absolute;left:22px;top:28px;width:128px;height:120px;margin:0;padding:0;border:0;outline:0;resize:none;overflow-x:hidden;overflow-y:auto;background:transparent;color:#1e293b;font-family:var(--toc-note-font);font-weight:600;line-height:20px;letter-spacing:0.01em;white-space:pre-wrap;word-break:break-word;-webkit-user-select:text;user-select:text;cursor:text;caret-color:#c2410c;z-index:3;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;transform:translateZ(0);backface-visibility:hidden}
 .toc-sticky textarea[readonly]{-webkit-user-select:none;user-select:none;cursor:inherit;pointer-events:none}
 .toc-sticky textarea::placeholder{color:rgba(30,41,59,.38);font-style:italic}
 .toc-pin{position:absolute;left:50%;top:-12px;width:40px;height:40px;margin-left:-20px;overflow:visible;z-index:5}
@@ -775,7 +776,6 @@ function Sticky({ note, tilt, editable, fresh, leaving, inputRef, onChange, onSa
           tabIndex={editable ? 0 : -1}
           aria-hidden={!editable}
           aria-label="Catatan"
-          maxLength={NOTE_MAX}
           spellCheck={false}
           placeholder={editable ? "Tulis catatan..." : ""}
           style={{ fontSize: size }}
@@ -1416,7 +1416,7 @@ export function TearOffCalendar({
   };
 
   const monthNotes = Object.keys(notes)
-    .filter((k) => k.startsWith(monthPrefix) && notes[k]?.text)
+    .filter((k) => k.startsWith(monthPrefix) && notes[k]?.text?.trim())
     .sort()
     .map((key) => ({ key, day: dayOfKey(key), note: notes[key] }));
   const onTodayView = todayKey.startsWith(monthPrefix);
@@ -1498,6 +1498,24 @@ export function TearOffCalendar({
               <Plus weight="bold" />
             </span>
           </button>
+
+          {monthNotes.length >= 15 && (
+            <button
+              type="button"
+              onClick={() =>
+                openMonthlyPdfReport({
+                  year: vy,
+                  month: vm,
+                  monthName: names.monthsLong[vm],
+                  entries: monthNotes,
+                })
+              }
+              className="toc-side-btn relative mt-2.5 flex w-full items-center justify-between rounded-xl border border-white/35 bg-white/15 px-3 py-2 text-left text-[13px] font-semibold text-white transition hover:bg-white/25"
+            >
+              <span>Laporan PDF ({monthNotes.length} hari)</span>
+              <FileText className="h-4 w-4 shrink-0" weight="bold" />
+            </button>
+          )}
         </aside>
 
         {/* pad */}
