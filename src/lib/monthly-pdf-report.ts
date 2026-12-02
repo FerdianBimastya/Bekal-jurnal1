@@ -1,19 +1,10 @@
+import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import type { CalendarNote } from "@/components/ui/tear-off-calendar";
-import { NOTE_COLORS } from "@/components/ui/tear-off-calendar";
 
 export interface MonthlyNoteEntry {
   key: string; // YYYY-MM-DD
   day: number;
   note: CalendarNote;
-}
-
-function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
 }
 
 function formatFullDateId(dateKey: string): string {
@@ -28,14 +19,56 @@ function formatFullDateId(dateKey: string): string {
 }
 
 /**
- * Membuka jendela laporan bulanan siap cetak / simpan sebagai PDF.
+ * StandardFonts (WinAnsi) hanya mendukung karakter Latin-1.
+ * Karakter di luar rentang tersebut (seperti emoji) dibersihkan agar tidak error saat render PDF.
  */
-export function openMonthlyPdfReport(params: {
+function toWinAnsiSafe(text: string): string {
+  return text.replace(/[^\x20-\x7E\xA0-\xFF\n\r\t]/g, "");
+}
+
+function wrapText(
+  text: string,
+  maxWidth: number,
+  font: { widthOfTextAtSize: (t: string, size: number) => number },
+  fontSize: number
+): string[] {
+  const paragraphs = text.split(/\r?\n/);
+  const result: string[] = [];
+
+  for (const para of paragraphs) {
+    const trimmed = para.trim();
+    if (!trimmed) {
+      result.push("");
+      continue;
+    }
+    const words = trimmed.split(/\s+/);
+    let currentLine = "";
+
+    for (const word of words) {
+      const candidate = currentLine ? `${currentLine} ${word}` : word;
+      if (font.widthOfTextAtSize(candidate, fontSize) <= maxWidth) {
+        currentLine = candidate;
+      } else {
+        if (currentLine) result.push(currentLine);
+        currentLine = word;
+      }
+    }
+    if (currentLine) result.push(currentLine);
+  }
+
+  return result;
+}
+
+/**
+ * Membuat dan langsung mengunduh file PDF laporan catatan bulanan.
+ * Menggunakan pdf-lib agar berjalan lancar di mobile web app (PWA) maupun desktop.
+ */
+export async function openMonthlyPdfReport(params: {
   year: number;
   month: number; // 0-indexed
   monthName: string;
   entries: MonthlyNoteEntry[];
-}): void {
+}): Promise<void> {
   const { year, month, monthName, entries } = params;
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const printedAt = new Intl.DateTimeFormat("id-ID", {
@@ -46,149 +79,110 @@ export function openMonthlyPdfReport(params: {
     minute: "2-digit",
   }).format(new Date());
 
-  const rowsHtml = entries
-    .map(({ key, note }) => {
-      const color = NOTE_COLORS[note.color ?? "yellow"]?.[1] ?? "#facc15";
-      const dateLabel = escapeHtml(formatFullDateId(key));
-      const noteBody = escapeHtml(note.text.trim());
-      return `
-        <article class="entry">
-          <div class="entry-header">
-            <span class="dot" style="background:${color}"></span>
-            <span class="entry-date">${dateLabel}</span>
-          </div>
-          <div class="entry-body">${noteBody}</div>
-        </article>
-      `;
-    })
-    .join("");
+  const pdfDoc = await PDFDocument.create();
+  const fontRegular = await pdfDoc.embedFont(StandardFonts.Helvetica);
+  const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
 
-  const html = `<!doctype html>
-<html lang="id">
-<head>
-  <meta charset="utf-8" />
-  <title>Laporan Catatan ${escapeHtml(monthName)} ${year}</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      color: #1e293b;
-      margin: 0;
-      padding: 32px 24px;
-      background: #f8fafc;
-      line-height: 1.6;
+  const pageWidth = 595.28; // A4 portrait
+  const pageHeight = 841.89;
+  const margin = 45;
+  const contentWidth = pageWidth - margin * 2;
+
+  let page = pdfDoc.addPage([pageWidth, pageHeight]);
+  let y = pageHeight - margin;
+
+  const ensureSpace = (neededHeight: number) => {
+    if (y - neededHeight < margin) {
+      page = pdfDoc.addPage([pageWidth, pageHeight]);
+      y = pageHeight - margin;
     }
-    .sheet {
-      max-width: 780px;
-      margin: 0 auto;
-      background: #ffffff;
-      padding: 36px 40px;
-      border-radius: 12px;
-      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+  };
+
+  // Header
+  page.drawText(toWinAnsiSafe(`Laporan Catatan Bulanan - ${monthName} ${year}`), {
+    x: margin,
+    y,
+    size: 18,
+    font: fontBold,
+    color: rgb(0.06, 0.09, 0.16),
+  });
+  y -= 20;
+
+  page.drawText(
+    toWinAnsiSafe(`Total Hari Terisi: ${entries.length} dari ${daysInMonth} hari   |   Dicetak: ${printedAt}`),
+    {
+      x: margin,
+      y,
+      size: 10,
+      font: fontRegular,
+      color: rgb(0.28, 0.33, 0.41),
     }
-    .toolbar {
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-      margin-bottom: 20px;
-    }
-    .btn-print {
-      background: #0f172a;
-      color: #ffffff;
-      border: 0;
-      padding: 9px 16px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-print:hover { background: #334155; }
-    header {
-      border-bottom: 2px solid #e2e8f0;
-      padding-bottom: 16px;
-      margin-bottom: 24px;
-    }
-    h1 {
-      margin: 0 0 6px;
-      font-size: 24px;
-      color: #0f172a;
-    }
-    .meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-      font-size: 13px;
-      color: #475569;
-    }
-    .entry {
-      padding: 14px 16px;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      margin-bottom: 14px;
-      page-break-inside: avoid;
-      break-inside: avoid;
-    }
-    .entry-header {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 3px;
-      display: inline-block;
-      flex-shrink: 0;
-    }
-    .entry-date {
-      font-weight: 700;
-      font-size: 14px;
-      color: #0f172a;
-    }
-    .entry-body {
-      font-size: 14px;
-      color: #334155;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-    @media print {
-      body { background: #ffffff; padding: 0; }
-      .sheet { box-shadow: none; padding: 0; max-width: 100%; }
-      .toolbar { display: none; }
-    }
-  </style>
-</head>
-<body>
-  <div class="sheet">
-    <div class="toolbar">
-      <button class="btn-print" onclick="window.print()">Simpan / Cetak PDF</button>
-    </div>
-    <header>
-      <h1>Laporan Catatan Bulanan — ${escapeHtml(monthName)} ${year}</h1>
-      <div class="meta">
-        <span><strong>Total Hari Terisi:</strong> ${entries.length} dari ${daysInMonth} hari</span>
-        <span><strong>Dicetak:</strong> ${escapeHtml(printedAt)}</span>
-      </div>
-    </header>
-    <main>
-      ${rowsHtml}
-    </main>
-  </div>
-  <script>
-    window.addEventListener("load", function () {
-      setTimeout(function () { window.print(); }, 250);
+  );
+  y -= 12;
+
+  page.drawLine({
+    start: { x: margin, y },
+    end: { x: pageWidth - margin, y },
+    thickness: 1,
+    color: rgb(0.8, 0.84, 0.88),
+  });
+  y -= 22;
+
+  // Entries
+  const bodySize = 10.5;
+  const lineHeight = 15;
+
+  for (const { key, note } of entries) {
+    const dateLabel = toWinAnsiSafe(formatFullDateId(key));
+    const safeBody = toWinAnsiSafe(note.text.trim()) || "(Catatan berisi karakter non-teks)";
+    const lines = wrapText(safeBody, contentWidth - 8, fontRegular, bodySize);
+
+    ensureSpace(36);
+
+    page.drawText(dateLabel, {
+      x: margin,
+      y,
+      size: 11.5,
+      font: fontBold,
+      color: rgb(0.06, 0.09, 0.16),
     });
-  </script>
-</body>
-</html>`;
+    y -= 16;
 
-  const win = window.open("", "_blank");
-  if (!win) {
-    window.alert("Popup diblokir browser. Izinkan popup untuk membuka laporan PDF.");
-    return;
+    for (const line of lines) {
+      ensureSpace(lineHeight + 4);
+      if (line) {
+        page.drawText(line, {
+          x: margin + 4,
+          y,
+          size: bodySize,
+          font: fontRegular,
+          color: rgb(0.2, 0.25, 0.33),
+        });
+      }
+      y -= lineHeight;
+    }
+
+    y -= 6;
+    ensureSpace(12);
+    page.drawLine({
+      start: { x: margin, y },
+      end: { x: pageWidth - margin, y },
+      thickness: 0.5,
+      color: rgb(0.89, 0.91, 0.94),
+    });
+    y -= 16;
   }
-  win.document.open();
-  win.document.write(html);
-  win.document.close();
+
+  const pdfBytes = await pdfDoc.save();
+  const blob = new Blob([pdfBytes.buffer as ArrayBuffer], { type: "application/pdf" });
+  const url = URL.createObjectURL(blob);
+
+  const safeMonth = monthName.toLowerCase().replace(/\s+/g, "-");
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `Laporan-Catatan-${safeMonth}-${year}.pdf`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
